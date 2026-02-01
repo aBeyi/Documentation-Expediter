@@ -1,6 +1,19 @@
+import java.util.Properties
+
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+
+fun getLocalProperty(key: String): String? {
+    val file = file("local.properties")
+    if (file.exists()) {
+        val properties = Properties()
+        properties.load(file.inputStream())
+        return properties.getProperty(key)
+    }
+    return null
+}
+
 
 plugins {
     id("java") // Java support
@@ -157,5 +170,8 @@ intellijPlatformTesting {
                 robotServerPlugin()
             }
         }
+        // CORRECT (Function call with Pair)
+        // CORRECT (Function call with Pair)
+        //jvmArgs = listOf("-DOPENAI_API_KEY=${getLocalProperty("openai.key") ?: ""}")
     }
 }

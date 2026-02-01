@@ -1,6 +1,5 @@
 package com.github.abeyi.documentationexpediter.toolWindow
 
-import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindow
@@ -8,15 +7,18 @@ import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBPanel
 import com.intellij.ui.content.ContentFactory
-import com.github.abeyi.documentationexpediter.MyBundle
-import com.github.abeyi.documentationexpediter.services.MyProjectService
-import javax.swing.JButton
 
+import com.github.abeyi.documentationexpediter.services.OpenAIService
+
+import java.awt.FlowLayout
+import javax.swing.JButton
+import javax.swing.JTextArea
+import javax.swing.SwingUtilities
 
 class MyToolWindowFactory : ToolWindowFactory {
 
     init {
-        thisLogger().warn("Don't forget to remove all non-needed sample code files with their corresponding registration entries in `plugin.xml`.")
+        thisLogger().warn("Tool Window Loaded.")
     }
 
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
@@ -29,17 +31,42 @@ class MyToolWindowFactory : ToolWindowFactory {
 
     class MyToolWindow(toolWindow: ToolWindow) {
 
-        private val service = toolWindow.project.service<MyProjectService>()
-
         fun getContent() = JBPanel<JBPanel<*>>().apply {
-            val label = JBLabel(MyBundle.message("randomLabel", "?"))
+            // 1. Setup a simple layout
+            layout = FlowLayout()
 
+            val label = JBLabel("Click to test OpenAI Connection")
+            val textArea = JTextArea(5, 30) // Box to display results
+            textArea.lineWrap = true
+
+            // 2. Add components
             add(label)
-            add(JButton(MyBundle.message("shuffle")).apply {
+            add(JButton("Test Connection").apply {
                 addActionListener {
-                    label.text = MyBundle.message("randomLabel", service.getRandomNumber())
+                    label.text = "Connecting..."
+
+                    // 3. Run the API call in a background thread
+                    Thread {
+                        try {
+                            // Using your named object 'APIServices'
+                            val testCode = "public void hello() { System.out.println(\"Hello\"); }"
+                            val result = OpenAIService.getCommentForCode(testCode)
+
+                            // Update UI on the main thread
+                            SwingUtilities.invokeLater {
+                                textArea.text = result
+                                label.text = "Success!"
+                            }
+                        } catch (e: Exception) {
+                            SwingUtilities.invokeLater {
+                                textArea.text = "Error: ${e.message}"
+                                label.text = "Failed"
+                            }
+                        }
+                    }.start()
                 }
             })
+            add(textArea)
         }
     }
 }

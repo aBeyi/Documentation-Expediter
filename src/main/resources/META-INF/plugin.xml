@@ -5,9 +5,25 @@
     <vendor>abeyi</vendor>
 
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.vcs</depends>
+    <depends>Git4Idea</depends>
 
     <resource-bundle>messages.MyBundle</resource-bundle>
+    <actions>
+        <action id="CommentCode"
+                class="com.github.abeyi.documentationexpediter.CommentAction"
+                text="Generate AI Comment"
+                description="Generates a comment using OpenAI">
+            <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+        </action>
 
+        <action id="GenerateCommitMessage"
+                class="com.github.abeyi.documentationexpediter.GenerateCommitMessageAction"
+                text="Generate AI Commit Message"
+                description="Generates a commit message based on changes"
+                icon="AllIcons.Actions.Lightning"> <add-to-group group-id="Vcs.MessageActionGroup" anchor="first"/>
+        </action>
+    </actions>
     <extensions defaultExtensionNs="com.intellij">
         <toolWindow factoryClass="com.github.abeyi.documentationexpediter.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
         <postStartupActivity implementation="com.github.abeyi.documentationexpediter.startup.MyProjectActivity" />
